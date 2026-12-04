@@ -30,7 +30,7 @@ public class Usuario {
     @OneToMany(mappedBy = "usuario")
     private Set<Apuesta> apuestas = new HashSet<>();
 
-    @ManyToMany()
+    @ManyToMany
     @JoinTable(
             name = "Logros_Usuario",
             joinColumns = @JoinColumn(name = "idUsuario"),

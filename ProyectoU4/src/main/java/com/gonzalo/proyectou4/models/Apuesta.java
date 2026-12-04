@@ -24,7 +24,7 @@ public class Apuesta {
     @Column(nullable = false)
     private Resultado Resultado;
 
-    @ManyToOne(optional = false)
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "idUsuario", nullable = false)
     private Usuario usuario;
 }
