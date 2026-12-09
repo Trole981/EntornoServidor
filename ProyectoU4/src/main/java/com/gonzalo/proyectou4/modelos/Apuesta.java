@@ -1,9 +1,11 @@
-package com.gonzalo.proyectou4.models;
+package com.gonzalo.proyectou4.modelos;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.math.BigDecimal;
 
 @Entity
 @Table(name = "apuesta")
@@ -17,12 +19,15 @@ public class Apuesta {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idApuesta;
 
-    @Column(nullable = false)
-    private Long Cantidad;
+    @Column(nullable = false, length = 50)
+    private String descripcion;
+
+    @Column(nullable = false, precision = 10)
+    private BigDecimal cantidad;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Resultado Resultado;
+    private Resultado resultado;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "idUsuario", nullable = false)

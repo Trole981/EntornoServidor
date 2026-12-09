@@ -1,4 +1,4 @@
-package com.gonzalo.proyectou4.models;
+package com.gonzalo.proyectou4.modelos;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,7 +21,7 @@ public class Usuario {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long idUsuario;
 
-    @Column(nullable = false, length = 25)
+    @Column(nullable = false, length = 25, unique = true)
     private String nombreUsuario;
 
     @Column(nullable = false)

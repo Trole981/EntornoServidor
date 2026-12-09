@@ -1,4 +1,4 @@
-package com.gonzalo.proyectou4.models;
+package com.gonzalo.proyectou4.modelos;
 
 public enum Dificultad {
     DIFICIL("Dificil"),

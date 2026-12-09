@@ -1,11 +1,11 @@
 package com.gonzalo.proyectou4.servicio;
 
-import com.gonzalo.proyectou4.models.Usuario;
 import com.gonzalo.proyectou4.repositorio.ApuestaRepositorio;
 import com.gonzalo.proyectou4.repositorio.LogroRepositorio;
 import com.gonzalo.proyectou4.repositorio.UsuarioRepositorio;
-import jakarta.transaction.Transactional;
+import org.springframework.stereotype.Service;
 
+@Service
 public class UsuarioServicio {
 
     private final UsuarioRepositorio usuarioRepositorio;

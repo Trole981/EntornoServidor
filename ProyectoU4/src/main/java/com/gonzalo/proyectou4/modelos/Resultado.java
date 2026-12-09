@@ -1,9 +1,9 @@
-package com.gonzalo.proyectou4.models;
+package com.gonzalo.proyectou4.modelos;
 
 public enum Resultado {
     GANADA("Ganada"),
     PERDIDA("Perdida"),
-    PROCESO("Proceso");
+    EN_CURSO("En_Curso");
 
     private final String resultado;
 

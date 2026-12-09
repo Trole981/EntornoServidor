@@ -1,6 +1,6 @@
 package com.gonzalo.proyectou4.repositorio;
 
-import com.gonzalo.proyectou4.models.Apuesta;
+import com.gonzalo.proyectou4.modelos.Apuesta;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ApuestaRepositorio extends JpaRepository<Apuesta, Long> {

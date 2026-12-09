@@ -1,6 +1,6 @@
 package com.gonzalo.proyectou4.repositorio;
 
-import com.gonzalo.proyectou4.models.Usuario;
+import com.gonzalo.proyectou4.modelos.Usuario;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 

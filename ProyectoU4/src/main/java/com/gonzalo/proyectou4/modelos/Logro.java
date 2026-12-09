@@ -1,4 +1,4 @@
-package com.gonzalo.proyectou4.models;
+package com.gonzalo.proyectou4.modelos;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -26,11 +26,11 @@ public class Logro {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Dificultad Dificultad;
+    private Dificultad dificultad;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String Tipo;
+    private TipoLogro tipo;
 
     @ManyToMany(mappedBy = "logros")
     private Set<Usuario> usuarios = new HashSet<>();
