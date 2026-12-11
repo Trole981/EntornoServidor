@@ -18,7 +18,7 @@ import lombok.Setter;
 public class UsuarioFormulario {
 
     @NotBlank(message = "Escribe el nombre del usuario.")
-    @Size(max = 30, message = "El nombre no puede superar los 30 caracteres.")
+    @Size(max = 25, message = "El nombre no puede superar los 25 caracteres.")
     private String nombre;
 
     @NotBlank(message = "Escribe la contraseña.")

@@ -1,4 +1,4 @@
-package com.gonzalo.proyectou4.modelos;
+package com.gonzalo.proyectou4.modelo;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -25,7 +25,8 @@ public class Usuario {
     private String nombreUsuario;
 
     @Column(nullable = false)
-    private String contrasenia;
+    private String contrasenia; /**La contraseña se cifrará, en esta practica, al no haber login, es un atributo de relleno.
+                                    Se puede tratar como cualquier otro atributo de texto plano. */
 
     @OneToMany(mappedBy = "usuario")
     private Set<Apuesta> apuestas = new HashSet<>();

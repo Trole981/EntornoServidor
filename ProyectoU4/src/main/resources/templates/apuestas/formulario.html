@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<!--
+	Formulario compartido para crear y editar apuestas. Recibe del controlador:
+	  - formulario -> ApuestaFormulario (vacío al crear, relleno al editar)
+	  - apuestaId  -> solo al editar; si existe, el formulario se envía a /apuestas/{id}/editar
+	  - usuarios   -> List<Usuario> para el <select> (se recarga también si la validación falla)
+	El <select> solo envía idUsuario: el servicio es quien busca el Usuario en la base de datos.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org"
+      th:with="modoEdicion=${apuestaId != null}">
+<head th:replace="~{fragments/layout :: head(${apuestaId != null} ? 'Editar apuesta' : 'Nueva apuesta')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera(${apuestaId != null} ? 'apuestas' : 'nueva')}"></header>
+
+<main class="container container-narrow">
+	<section class="page-head">
+		<div>
+			<p class="kicker" th:text="${modoEdicion} ? 'EDITAR APUESTA' : 'NUEVA APUESTA'">NUEVA APUESTA</p>
+			<h1 th:text="${modoEdicion} ? 'Editar apuesta' : 'Registrar apuesta'">Registrar apuesta</h1>
+			<p class="subtitle" th:unless="${modoEdicion}">Toda apuesta nueva empieza en curso; se resuelve después desde el listado.</p>
+			<p class="subtitle" th:if="${modoEdicion}">El resultado no se edita aquí: se cambia con la acción rápida del listado.</p>
+		</div>
+		<a class="btn btn-ghost" th:href="@{/apuestas}">← Volver al listado</a>
+	</section>
+
+	<section class="card form-card">
+		<form th:action="${modoEdicion} ? @{/apuestas/{id}/editar(id=${apuestaId})} : @{/apuestas}"
+		      th:object="${formulario}"
+		      method="post"
+		      novalidate>
+
+			<!-- Resumen de errores de validación (@Valid + BindingResult). -->
+			<div class="alert alert-error" role="alert" th:if="${#fields.hasErrors('*')}">
+				<strong>Revisa los errores del formulario:</strong>
+				<ul>
+					<li th:each="err : ${#fields.errors('*')}" th:text="${err}">Error</li>
+				</ul>
+			</div>
+
+			<div class="form-grid">
+				<div class="field field-wide">
+					<label for="descripcion">Jugada <span>*</span></label>
+					<input id="descripcion" type="text" th:field="*{descripcion}" maxlength="50"
+					       placeholder="Ej. Ruleta: pleno al 17 · Blackjack: doblar con 11"
+					       th:errorclass="invalid">
+					<p class="field-error" th:errors="*{descripcion}"></p>
+				</div>
+
+				<div class="field">
+					<label for="cantidad">Cantidad (€) <span>*</span></label>
+					<input id="cantidad" type="number" step="0.01" min="10" th:field="*{cantidad}"
+					       placeholder="10,00" th:errorclass="invalid">
+					<p class="field-error" th:errors="*{cantidad}"></p>
+				</div>
+
+				<div class="field">
+					<label for="fecha">Fecha <span>*</span></label>
+					<input id="fecha" type="date" th:field="*{fecha}" th:errorclass="invalid">
+					<p class="field-error" th:errors="*{fecha}"></p>
+				</div>
+
+				<div class="field field-wide">
+					<label for="idUsuario">Usuario <span>*</span></label>
+					<select id="idUsuario" th:field="*{idUsuario}" th:errorclass="invalid">
+						<option value="">Selecciona un usuario</option>
+						<option th:each="u : ${usuarios}"
+						        th:value="${u.idUsuario}"
+						        th:text="${u.nombreUsuario}">
+							usuario
+						</option>
+					</select>
+					<p class="field-error" th:errors="*{idUsuario}"></p>
+				</div>
+			</div>
+
+			<div class="form-footer">
+				<a class="btn btn-ghost" th:href="@{/apuestas}">Cancelar</a>
+				<button class="btn btn-primary" type="submit"
+				        th:text="${modoEdicion} ? 'Guardar cambios' : 'Registrar apuesta'">
+					Registrar apuesta
+				</button>
+			</div>
+		</form>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

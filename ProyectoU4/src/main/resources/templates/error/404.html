@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+	Vista de error HTTP 404.
+	La usan dos caminos:
+	  1. El @ControllerAdvice, al capturar RecursoNoEncontradoException
+	     (por ejemplo /apuestas/9999/editar). Le pasa el atributo "mensaje".
+	  2. Spring Boot, automáticamente, para cualquier URL que no existe
+	     (por ejemplo /loquesea). En ese caso no hay "mensaje" y se muestra el texto por defecto.
+	Así nunca aparece la Whitelabel Error Page.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('No encontrado')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('')}"></header>
+
+<main class="container container-narrow">
+	<section class="card error-card">
+		<p class="kicker">ERROR HTTP 404</p>
+		<p class="error-code">404</p>
+		<h1>No hemos encontrado lo que buscas</h1>
+
+		<!-- th:text escapa el mensaje; ?: pone un texto por defecto si no llega ninguno. -->
+		<p class="error-message"
+		   th:text="${mensaje} ?: 'La página o el registro que has pedido no existe.'">
+			No existe ninguna apuesta con id 9999
+		</p>
+
+		<p class="error-hint">Puede que el registro se haya eliminado o que el enlace sea incorrecto.</p>
+
+		<div class="form-footer">
+			<a class="btn btn-primary" th:href="@{/apuestas}">Ir a las apuestas</a>
+			<a class="btn btn-ghost" th:href="@{/usuarios}">Ver usuarios</a>
+		</div>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

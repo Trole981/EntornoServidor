@@ -1,4 +1,4 @@
-package com.gonzalo.proyectou4.modelos;
+package com.gonzalo.proyectou4.modelo;
 
 public enum Resultado {
     GANADA("Ganada"),

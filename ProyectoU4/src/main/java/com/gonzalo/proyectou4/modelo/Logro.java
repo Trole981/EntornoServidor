@@ -1,4 +1,4 @@
-package com.gonzalo.proyectou4.modelos;
+package com.gonzalo.proyectou4.modelo;
 
 import jakarta.persistence.*;
 import lombok.Getter;

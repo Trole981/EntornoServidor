@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--
+	Fragmentos comunes reutilizados por todas las vistas (requisito 15, RA5 b).
+	Cada vista los incluye con th:replace, así la cabecera, la navegación y el pie
+	se escriben una sola vez.
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(titulo)">
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title th:text="${titulo} + ' — Casino Gonzalo'">Casino Gonzalo</title>
+	<link rel="stylesheet" th:href="@{/css/casino.css}">
+</head>
+<body>
+
+<!-- paginaActiva marca en la navegación la sección en la que estamos. -->
+<header class="topbar" th:fragment="cabecera(paginaActiva)">
+	<div class="topbar-inner">
+		<a class="brand" th:href="@{/apuestas}">
+			<span class="brand-badge" aria-hidden="true">♠</span>
+			<span>
+				<strong>Casino Gonzalo</strong>
+				<small>Ruleta · Blackjack</small>
+			</span>
+		</a>
+		<nav class="nav" aria-label="Navegación principal">
+			<a th:href="@{/apuestas}"
+			   th:classappend="${paginaActiva == 'apuestas'} ? ' active'">Apuestas</a>
+			<a th:href="@{/apuestas/nueva}"
+			   th:classappend="${paginaActiva == 'nueva'} ? ' active'">Nueva apuesta</a>
+			<a th:href="@{/usuarios}"
+			   th:classappend="${paginaActiva == 'usuarios'} ? ' active'">Usuarios</a>
+		</nav>
+	</div>
+</header>
+
+<footer class="footer" th:fragment="pie">
+	<div class="footer-inner">
+		<span>Spring Boot · Spring Data JPA · Thymeleaf · MariaDB</span>
+		<span><code>open-in-view=false</code> · Proyección DTO + Paginación</span>
+	</div>
+</footer>
+
+</body>
+</html>

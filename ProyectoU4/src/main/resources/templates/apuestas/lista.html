@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<!--
+	Listado principal de apuestas: búsqueda combinada (texto + usuario), ordenación por
+	columnas y paginación. Recibe del controlador:
+	  - pagina     -> Page<ApuestaListadoDto>
+	  - texto      -> texto buscado (o null)
+	  - idUsuario  -> usuario filtrado (o null)
+	  - usuarios   -> List<Usuario> para el <select> del filtro
+	Todos los valores se muestran con th:text, que escapa el HTML (un <script> se ve como texto).
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apuestas')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('apuestas')}"></header>
+
+<!--
+	Ordenación actual: se lee del propio Page, así el controlador no tiene que calcularla.
+	sortProp = atributo por el que se ordena, sortDir = asc/desc, sortParam = "atributo,dir"
+	(el formato que entiende Spring en el parámetro ?sort=).
+-->
+<main class="container"
+      th:with="orden=${pagina.sort.iterator().hasNext() ? pagina.sort.iterator().next() : null},
+               sortProp=${orden != null ? orden.property : ''},
+               sortDir=${orden != null and orden.descending ? 'desc' : 'asc'},
+               sortParam=${orden != null ? sortProp + ',' + sortDir : null}">
+
+	<section class="page-head">
+		<div>
+			<p class="kicker">RULETA · BLACKJACK</p>
+			<h1>Apuestas</h1>
+			<p class="subtitle">Busca por jugada o filtra por usuario. Las apuestas en curso se pueden resolver desde aquí.</p>
+		</div>
+		<a class="btn btn-primary" th:href="@{/apuestas/nueva}">+ Nueva apuesta</a>
+	</section>
+
+	<!-- Mensajes de éxito tras el POST/Redirect/GET (parámetros que añade el redirect). -->
+	<div class="alert alert-success" role="status" th:if="${param.creado}">Apuesta creada correctamente.</div>
+	<div class="alert alert-success" role="status" th:if="${param.actualizado}">Apuesta actualizada correctamente.</div>
+	<div class="alert alert-success" role="status" th:if="${param.resultadoCambiado}">Apuesta resuelta correctamente.</div>
+	<div class="alert alert-success" role="status" th:if="${param.eliminado}">Apuesta eliminada correctamente.</div>
+
+	<!--
+		Formulario GET de filtros: los criterios viajan en la URL, así la búsqueda se puede
+		enlazar y los enlaces de paginación pueden reenviarlos. No lleva "page", de modo
+		que cada búsqueda nueva empieza en la primera página.
+	-->
+	<form class="filter-bar" th:action="@{/apuestas}" method="get">
+		<input type="hidden" name="sort" th:if="${sortParam != null}" th:value="${sortParam}">
+
+		<div class="filter-field filter-grow">
+			<label for="texto">Buscar jugada</label>
+			<input id="texto" type="text" name="texto" th:value="${texto}"
+			       placeholder="Ej. ruleta, blackjack, rojo, pleno...">
+		</div>
+
+		<div class="filter-field">
+			<label for="idUsuario">Usuario</label>
+			<select id="idUsuario" name="idUsuario">
+				<option value="">Todos los usuarios</option>
+				<option th:each="u : ${usuarios}"
+				        th:value="${u.idUsuario}"
+				        th:text="${u.nombreUsuario}"
+				        th:selected="${idUsuario != null and idUsuario == u.idUsuario}">
+					usuario
+				</option>
+			</select>
+		</div>
+
+		<div class="filter-field filter-size">
+			<label for="size">Por página</label>
+			<select id="size" name="size">
+				<option value="5" th:selected="${pagina.size == 5}">5</option>
+				<option value="8" th:selected="${pagina.size == 8}">8</option>
+				<option value="12" th:selected="${pagina.size == 12}">12</option>
+			</select>
+		</div>
+
+		<div class="filter-actions">
+			<button class="btn btn-secondary" type="submit">Filtrar</button>
+			<a class="btn btn-ghost" th:href="@{/apuestas}">Limpiar</a>
+		</div>
+	</form>
+
+	<section class="card">
+		<div class="table-meta">
+			<span>
+				Mostrando <strong th:text="${pagina.numberOfElements}">0</strong> de
+				<strong th:text="${pagina.totalElements}">0</strong> apuestas
+			</span>
+			<span th:if="${pagina.totalPages > 0}">
+				Página <strong th:text="${pagina.number + 1}">1</strong> de
+				<strong th:text="${pagina.totalPages}">1</strong>
+			</span>
+		</div>
+
+		<div class="empty-state" th:if="${pagina.empty}">
+			<h3>No hay apuestas que coincidan con la búsqueda.</h3>
+			<p>Prueba a limpiar los filtros o crea una apuesta nueva.</p>
+		</div>
+
+		<div class="table-wrap" th:unless="${pagina.empty}">
+			<table class="data-table">
+				<thead>
+				<tr>
+					<!--
+						Cabeceras ordenables: conservan texto, idUsuario y size, vuelven a la página 0
+						y alternan asc/desc si ya se está ordenando por esa columna.
+						El valor de sort es el NOMBRE DEL ATRIBUTO de la entidad Apuesta.
+					-->
+					<th>
+						<a class="sort-link"
+						   th:href="@{/apuestas(page=0, size=${pagina.size}, sort=${'descripcion,' + (sortProp == 'descripcion' and sortDir == 'asc' ? 'desc' : 'asc')}, texto=${texto}, idUsuario=${idUsuario})}">
+							Jugada
+							<span th:if="${sortProp == 'descripcion'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}">↑</span>
+						</a>
+					</th>
+					<th>
+						<a class="sort-link"
+						   th:href="@{/apuestas(page=0, size=${pagina.size}, sort=${'usuario.nombreUsuario,' + (sortProp == 'usuario.nombreUsuario' and sortDir == 'asc' ? 'desc' : 'asc')}, texto=${texto}, idUsuario=${idUsuario})}">
+							Usuario
+							<span th:if="${sortProp == 'usuario.nombreUsuario'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}">↑</span>
+						</a>
+					</th>
+					<th class="num">
+						<a class="sort-link"
+						   th:href="@{/apuestas(page=0, size=${pagina.size}, sort=${'cantidad,' + (sortProp == 'cantidad' and sortDir == 'asc' ? 'desc' : 'asc')}, texto=${texto}, idUsuario=${idUsuario})}">
+							Cantidad
+							<span th:if="${sortProp == 'cantidad'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}">↑</span>
+						</a>
+					</th>
+					<th>
+						<a class="sort-link"
+						   th:href="@{/apuestas(page=0, size=${pagina.size}, sort=${'fecha,' + (sortProp == 'fecha' and sortDir == 'asc' ? 'desc' : 'asc')}, texto=${texto}, idUsuario=${idUsuario})}">
+							Fecha
+							<span th:if="${sortProp == 'fecha'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}">↑</span>
+						</a>
+					</th>
+					<th>
+						<a class="sort-link"
+						   th:href="@{/apuestas(page=0, size=${pagina.size}, sort=${'resultado,' + (sortProp == 'resultado' and sortDir == 'asc' ? 'desc' : 'asc')}, texto=${texto}, idUsuario=${idUsuario})}">
+							Resultado
+							<span th:if="${sortProp == 'resultado'}" th:text="${sortDir == 'asc' ? '↑' : '↓'}">↑</span>
+						</a>
+					</th>
+					<th class="col-actions">Acciones</th>
+				</tr>
+				</thead>
+				<tbody>
+				<tr th:each="a : ${pagina.content}">
+					<td><strong th:text="${a.descripcion}">Ruleta: rojo</strong></td>
+					<td th:text="${a.nombreUsuario}">carlos_m</td>
+					<!-- Formato legible de número: 1.234,50 € -->
+					<td class="num" th:text="${#numbers.formatDecimal(a.cantidad, 1, 'POINT', 2, 'COMMA')} + ' €'">50,00 €</td>
+					<!-- Formato legible de fecha: dd/MM/yyyy -->
+					<td th:text="${a.fecha != null ? #temporals.format(a.fecha, 'dd/MM/yyyy') : '—'}">14/09/2026</td>
+					<td>
+						<!-- Etiqueta de estado: la clase CSS depende del valor del enum. -->
+						<span class="badge"
+						      th:classappend="' badge-' + ${#strings.toLowerCase(a.resultado.name())}"
+						      th:text="${a.resultado.name() == 'EN_CURSO' ? 'En curso' : (a.resultado.name() == 'GANADA' ? 'Ganada' : 'Perdida')}">
+							En curso
+						</span>
+					</td>
+					<td class="col-actions">
+						<div class="row-actions">
+							<!--
+								Acción rápida de cambio de estado (requisito 11): solo se muestra si la apuesta
+								está en curso. El nombre "resultado" de los botones coincide con el @RequestParam
+								del controlador; el navegador solo envía el valor del botón pulsado.
+							-->
+							<form th:if="${a.resultado.name() == 'EN_CURSO'}"
+							      th:action="@{/apuestas/{id}/resolver(id=${a.id})}" method="post">
+								<button class="btn btn-small btn-win" type="submit" name="resultado" value="GANADA">Ganada</button>
+								<button class="btn btn-small btn-lose" type="submit" name="resultado" value="PERDIDA">Perdida</button>
+							</form>
+
+							<a class="btn btn-small btn-secondary"
+							   th:href="@{/apuestas/{id}/editar(id=${a.id})}">Editar</a>
+
+							<!-- Borrado seguro: siempre por POST, nunca con un enlace GET. -->
+							<form th:action="@{/apuestas/{id}/eliminar(id=${a.id})}" method="post"
+							      onsubmit="return confirm('¿Seguro que quieres eliminar esta apuesta?');">
+								<button class="btn btn-small btn-danger" type="submit">Eliminar</button>
+							</form>
+						</div>
+					</td>
+				</tr>
+				</tbody>
+			</table>
+		</div>
+
+		<!-- Paginación: todos los enlaces conservan texto, idUsuario, size y la ordenación. -->
+		<nav class="pagination" aria-label="Paginación de apuestas" th:if="${pagina.totalPages > 1}">
+			<a class="page-link"
+			   th:classappend="${pagina.first} ? ' disabled'"
+			   th:href="${pagina.first} ? '#' : @{/apuestas(page=${pagina.number - 1}, size=${pagina.size}, sort=${sortParam}, texto=${texto}, idUsuario=${idUsuario})}">
+				← Anterior
+			</a>
+
+			<div class="page-numbers">
+				<a class="page-link"
+				   th:each="num : ${#numbers.sequence(0, pagina.totalPages - 1)}"
+				   th:text="${num + 1}"
+				   th:classappend="${num == pagina.number} ? ' active'"
+				   th:href="@{/apuestas(page=${num}, size=${pagina.size}, sort=${sortParam}, texto=${texto}, idUsuario=${idUsuario})}">
+					1
+				</a>
+			</div>
+
+			<a class="page-link"
+			   th:classappend="${pagina.last} ? ' disabled'"
+			   th:href="${pagina.last} ? '#' : @{/apuestas(page=${pagina.number + 1}, size=${pagina.size}, sort=${sortParam}, texto=${texto}, idUsuario=${idUsuario})}">
+				Siguiente →
+			</a>
+		</nav>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

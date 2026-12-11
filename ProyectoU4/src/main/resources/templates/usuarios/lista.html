@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<!--
+	Gestión de la entidad padre (requisito 13): alta de usuarios y listado con el número
+	de apuestas de cada uno. Recibe del controlador:
+	  - lista             -> List<UsuarioListadoDto> (id, nombre, numeroApuesta)
+	  - formularioUsuario -> UsuarioFormulario (vacío en el GET; con datos y errores si falla la validación)
+	El borrado se ofrece para todos los usuarios a propósito: borrar uno sin apuestas funciona,
+	y borrar uno con apuestas debe mostrar la vista 409 (integridad referencial).
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Usuarios')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('usuarios')}"></header>
+
+<main class="container">
+	<section class="page-head">
+		<div>
+			<p class="kicker">ENTIDAD PADRE · RELACIÓN 1:N CON APUESTAS</p>
+			<h1>Usuarios</h1>
+			<p class="subtitle">Solo se pueden eliminar los usuarios que no tienen apuestas.</p>
+		</div>
+	</section>
+
+	<!-- Mensajes de éxito tras el POST/Redirect/GET. -->
+	<div class="alert alert-success" role="status" th:if="${param.creado}">Usuario creado correctamente.</div>
+	<div class="alert alert-success" role="status" th:if="${param.eliminado}">Usuario eliminado correctamente.</div>
+
+	<div class="split">
+		<!-- Formulario de alta: th:object debe coincidir con el @ModelAttribute("formularioUsuario"). -->
+		<section class="card">
+			<h2>Nuevo usuario</h2>
+			<form class="stack" th:action="@{/usuarios}" th:object="${formularioUsuario}" method="post" novalidate>
+
+				<div class="field">
+					<label for="nombre">Nombre de usuario <span>*</span></label>
+					<input id="nombre" type="text" th:field="*{nombre}" maxlength="25"
+					       placeholder="Ej. ana_ruleta" th:errorclass="invalid">
+					<!-- Aquí aparecen tanto los errores de @Valid como el de nombre duplicado (rejectValue). -->
+					<p class="field-error" th:errors="*{nombre}"></p>
+				</div>
+
+				<div class="field">
+					<label for="contrasenia">Contraseña <span>*</span></label>
+					<!-- th:field en un campo password nunca vuelve a pintar el valor: si hay errores, hay que reescribirla. -->
+					<input id="contrasenia" type="password" th:field="*{contrasenia}"
+					       autocomplete="new-password" th:errorclass="invalid">
+					<p class="field-error" th:errors="*{contrasenia}"></p>
+				</div>
+
+				<button class="btn btn-primary" type="submit">Crear usuario</button>
+			</form>
+		</section>
+
+		<section class="card">
+			<div class="table-meta">
+				<span><strong th:text="${#lists.size(lista)}">0</strong> usuarios</span>
+			</div>
+
+			<div class="empty-state" th:if="${#lists.isEmpty(lista)}">
+				<h3>Todavía no hay usuarios.</h3>
+				<p>Crea el primero con el formulario.</p>
+			</div>
+
+			<div class="table-wrap" th:unless="${#lists.isEmpty(lista)}">
+				<table class="data-table">
+					<thead>
+					<tr>
+						<th>Usuario</th>
+						<th class="num">Apuestas</th>
+						<th class="col-actions">Acciones</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr th:each="u : ${lista}">
+						<td><strong th:text="${u.nombre}">carlos_m</strong></td>
+						<td class="num">
+							<!-- El recuento viene calculado en la consulta (COUNT + GROUP BY), sin cargar la colección LAZY. -->
+							<span class="count"
+							      th:classappend="${u.numeroApuesta == 0} ? ' count-zero'"
+							      th:text="${u.numeroApuesta}">0</span>
+						</td>
+						<td class="col-actions">
+							<div class="row-actions">
+								<!-- Enlace al listado de apuestas ya filtrado por este usuario. -->
+								<a class="btn btn-small btn-secondary"
+								   th:href="@{/apuestas(idUsuario=${u.id})}">Ver apuestas</a>
+
+								<!-- Borrado seguro por POST. Con apuestas asociadas -> DataIntegrityViolationException -> 409. -->
+								<form th:action="@{/usuarios/{id}/eliminar(id=${u.id})}" method="post"
+								      onsubmit="return confirm('¿Seguro que quieres eliminar este usuario?');">
+									<button class="btn btn-small btn-danger" type="submit">Eliminar</button>
+								</form>
+							</div>
+						</td>
+					</tr>
+					</tbody>
+				</table>
+			</div>
+
+			<p class="hint">Los usuarios con apuestas no se pueden borrar: primero hay que eliminar sus apuestas.</p>
+		</section>
+	</div>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>

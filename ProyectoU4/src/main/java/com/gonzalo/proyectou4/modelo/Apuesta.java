@@ -1,4 +1,4 @@
-package com.gonzalo.proyectou4.modelos;
+package com.gonzalo.proyectou4.modelo;
 
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 @Table(name = "apuesta")
@@ -28,6 +29,9 @@ public class Apuesta {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Resultado resultado;
+
+    @Column(nullable = false)
+    private LocalDate fecha;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
     @JoinColumn(name = "idUsuario", nullable = false)

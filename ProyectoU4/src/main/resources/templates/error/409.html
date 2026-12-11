@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--
+	Vista de error HTTP 409 (conflicto), devuelta por el @ControllerAdvice.
+	Sirve para dos casos, cada uno con su propio texto:
+	  - DataIntegrityViolationException: borrar un usuario con apuestas (clave foránea)
+	    o un nombre de usuario repetido (restricción unique).
+	  - IllegalStateException: intentar resolver una apuesta que ya está resuelta.
+	Atributos que puede recibir:
+	  - titulo          -> encabezado (opcional, hay uno por defecto)
+	  - mensaje         -> explicación para el usuario
+	  - ayuda           -> qué puede hacer para solucionarlo (opcional)
+	  - detalleTecnico  -> mensaje original de la base de datos (opcional, plegado)
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Conflicto')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: cabecera('')}"></header>
+
+<main class="container container-narrow">
+	<section class="card error-card">
+		<p class="kicker">ERROR HTTP 409 · CONFLICTO</p>
+		<p class="error-code error-code-409">409</p>
+
+		<h1 th:text="${titulo} ?: 'No se puede completar la operación'">
+			No se puede completar la operación
+		</h1>
+
+		<p class="error-message"
+		   th:text="${mensaje} ?: 'La operación entra en conflicto con los datos guardados.'">
+			Este usuario tiene apuestas asociadas.
+		</p>
+
+		<p class="error-hint" th:if="${ayuda}" th:text="${ayuda}">
+			Elimina primero sus apuestas si quieres borrarlo.
+		</p>
+
+		<!-- Detalle técnico plegado: útil al depurar y para el checklist, sin asustar al usuario. -->
+		<details class="tech-details" th:if="${detalleTecnico}">
+			<summary>Ver detalle técnico</summary>
+			<pre th:text="${detalleTecnico}">Cannot delete or update a parent row: a foreign key constraint fails</pre>
+		</details>
+
+		<div class="form-footer">
+			<a class="btn btn-primary" th:href="@{/apuestas}">Ir a las apuestas</a>
+			<a class="btn btn-ghost" th:href="@{/usuarios}">Ver usuarios</a>
+		</div>
+	</section>
+</main>
+
+<footer th:replace="~{fragments/layout :: pie}"></footer>
+</body>
+</html>
